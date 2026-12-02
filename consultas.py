@@ -154,3 +154,32 @@ def pipeline_rfa2(pasajero: str, desde: datetime, hasta: datetime) -> list:
             "evolucion_recibida": 1,
         }},
     ]
+
+
+def pipeline_rfc1(desde: datetime, hasta: datetime, zona: str | None) -> list:
+    filtro = {"estado": "publicada", "fecha_creacion": {"$gte": desde, "$lt": hasta}}
+    if zona:
+        filtro["zona_tarifaria_origen"] = zona
+    return [
+        {"$match": filtro},
+        {"$group": {"_id": "$conductor_documento",
+                    "conductor_nombre": {"$first": "$conductor_nombre"},
+                    "calificacion_promedio": {"$avg": "$calificacion"},
+                    "total_resenas": {"$sum": 1}}},
+        {"$project": {"_id": 0, "conductor_documento": "$_id", "conductor_nombre": 1, "total_resenas": 1,
+                      "calificacion_promedio": {"$round": ["$calificacion_promedio", 2]}}},
+        {"$sort": {"calificacion_promedio": -1, "total_resenas": -1, "conductor_documento": 1}},
+        {"$limit": 10},
+    ]
+
+
+def pipeline_rfc2(conductor: str, anio: int) -> list:
+    return [
+        {"$match": {"conductor_documento": conductor, "estado": "publicada",
+                    "fecha_creacion": {"$gte": datetime(anio, 1, 1), "$lt": datetime(anio + 1, 1, 1)}}},
+        {"$group": {"_id": {"$month": "$fecha_creacion"},
+                    "calificacion_promedio": {"$avg": "$calificacion"}, "total_resenas": {"$sum": 1}}},
+        {"$project": {"_id": 0, "mes": "$_id", "total_resenas": 1,
+                      "calificacion_promedio": {"$round": ["$calificacion_promedio", 2]}}},
+        {"$sort": {"mes": 1}},
+    ]

@@ -17,7 +17,7 @@ from pymongo import DESCENDING, ASCENDING
 from pymongo.errors import DuplicateKeyError, PyMongoError
 from dotenv import load_dotenv
 
-from consultas import pipeline_rfa1, pipeline_rfa2, pipeline_rfc3
+from consultas import pipeline_rfa1, pipeline_rfa2, pipeline_rfc1, pipeline_rfc2, pipeline_rfc3
 from database import get_calificaciones, get_resenas
 
 load_dotenv()
@@ -29,6 +29,7 @@ class ResenaNueva(BaseModel):
     viaje_id: Annotated[StrictInt, Field(gt=0)]
     conductor_documento: str = Field(min_length=1, max_length=40)
     pasajero_nombre: str = Field(min_length=1, max_length=150)
+    conductor_nombre: str | None = Field(default=None, max_length=150)
     calificacion: Annotated[StrictInt, Field(ge=1, le=5)]
     comentario: str = Field(min_length=1, max_length=1000)
     universidad_conductor_id: int | None = None
@@ -406,3 +407,29 @@ def consulta_rfa2(desde: date | None = None, hasta: date | None = None,
     except PyMongoError:
         raise HTTPException(status_code=503, detail="No fue posible consultar MongoDB")
     return resultado[0] if resultado else {"pasajero_documento": usuario}
+
+
+# ---------- RFC1: top 10 conductores por calificacion ----------
+@app.get("/consultas/rfc1")
+def consulta_rfc1(desde: date | None = None, hasta: date | None = None,
+                  zona: str | None = Query(default=None, max_length=50),
+                  usuario: str = Depends(usuario_apex)):
+    inicio, fin = rango_fechas(desde, hasta)
+    zona = zona.strip() if zona and zona.strip() and zona.strip().upper() != "TODAS" else None
+    try:
+        items = list(get_resenas().aggregate(pipeline_rfc1(inicio, fin, zona)))
+    except PyMongoError:
+        raise HTTPException(status_code=503, detail="No fue posible consultar MongoDB")
+    return {"zona": zona or "Todas", "items": items}
+
+
+# ---------- RFC2: evolucion mensual de la reputacion de un conductor ----------
+@app.get("/consultas/rfc2")
+def consulta_rfc2(conductor: str = Query(min_length=1, max_length=40),
+                  anio: int = Query(ge=2000, le=2100),
+                  usuario: str = Depends(usuario_apex)):
+    try:
+        items = list(get_resenas().aggregate(pipeline_rfc2(conductor.strip().upper(), anio)))
+    except PyMongoError:
+        raise HTTPException(status_code=503, detail="No fue posible consultar MongoDB")
+    return {"conductor_documento": conductor.strip().upper(), "anio": anio, "items": items}

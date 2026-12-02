@@ -11,9 +11,10 @@ la clave privada de APEX, validar en Oracle y probar persistencia real.
   - Conductores (RF6-RF9): `POST /calificaciones`, `GET /pasajeros/{doc}/calificaciones` (publico),
     `GET /conductor/resenas`, `PUT /resenas/{id}/respuesta`, `DELETE /conductor/resenas/{id}`,
     `PATCH /conductor/resenas/{id}/destacada`.
-  - Consultas: `GET /consultas/rfc3?universidad_id=`, `GET /consultas/rfa1?desde=&hasta=`,
+  - Consultas: `GET /consultas/rfc1?desde=&hasta=&zona=`, `GET /consultas/rfc2?conductor=&anio=`,
+    `GET /consultas/rfc3?universidad_id=`, `GET /consultas/rfa1?desde=&hasta=`,
     `GET /consultas/rfa2?desde=&hasta=`.
-- `consultas.py`: pipelines de agregacion de RFC3, RFA1 y RFA2.
+- `consultas.py`: pipelines de agregacion de RFC1, RFC2, RFC3, RFA1 y RFA2.
 - `database.py`: conexion con MongoDB usando variables de entorno.
 - `requirements.txt`: dependencias.
 - `.env.example`: plantilla sin credenciales reales.
