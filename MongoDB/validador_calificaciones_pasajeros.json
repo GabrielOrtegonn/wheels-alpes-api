@@ -1,0 +1,50 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Calificacion de un conductor a un pasajero (RF6)",
+    "required": [
+      "viaje_id",
+      "conductor_documento",
+      "pasajero_documento",
+      "calificacion",
+      "fecha_creacion"
+    ],
+    "properties": {
+      "viaje_id": {
+        "bsonType": ["int", "long"],
+        "minimum": 1,
+        "description": "ID_VIAJE del recorrido completado en Oracle"
+      },
+      "conductor_documento": {
+        "bsonType": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "ESTUDIANTES.DOCUMENTO del conductor que califica"
+      },
+      "pasajero_documento": {
+        "bsonType": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "ESTUDIANTES.DOCUMENTO del pasajero calificado"
+      },
+      "calificacion": {
+        "bsonType": ["int", "long"],
+        "minimum": 1,
+        "maximum": 5,
+        "description": "Estrellas de 1 a 5, obligatoria"
+      },
+      "comentario": {
+        "bsonType": ["string", "null"],
+        "maxLength": 300,
+        "description": "Comentario breve opcional del conductor"
+      },
+      "fecha_creacion": {
+        "bsonType": "date",
+        "description": "Fecha de registro de la calificacion"
+      }
+    }
+  },
+  "$expr": {
+    "$ne": ["$conductor_documento", "$pasajero_documento"]
+  }
+}
